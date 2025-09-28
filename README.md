@@ -1,20 +1,15 @@
 # Product Item API
 
-A RESTful API built with FastAPI for managing product items with full CRUD operations. This project follows SOLID principles and Python best practices.
+A modern API built with **FastAPI** that allows users to manage their product inventory with secure authentication.
 
 ## Features
 
-- ✅ Complete CRUD operations for ProductItem entities
-- ✅ UUID-based primary keys
-- ✅ SQLite database (no external database required)
-- ✅ Input validation using Pydantic
-- ✅ Proper error handling and HTTP status codes
-- ✅ Search functionality with filters
-- ✅ Pagination support
-- ✅ SOLID principles implementation
-- ✅ Repository pattern for data access
-- ✅ Service layer for business logic
-- ✅ Auto-generated API documentation
+- Complete CRUD operations for ProductItem entities
+- User authentication with JWT tokens
+- Vendor ownership for product items
+- Search functionality with filters
+- Auto-generated API documentation
+- SQLite database (no external setup required)
 
 ## Quick Start
 
@@ -30,103 +25,90 @@ git clone <repository-url>
 cd item-details-api
 ```
 
-2. Create and activate virtual environment (recommended):
+2. Setup environment:
 ```bash
-# Option 1: Use the activation script (creates venv if it doesn't exist)
+# Easy way: Use the activation script
 ./activate.sh
 
-# Option 2: Manual setup
-# Create virtual environment
+# Manual way:
 python3 -m venv venv
-
-# Activate virtual environment
-# On macOS/Linux:
-source venv/bin/activate
-# On Windows:
-# venv\Scripts\activate
-
-# Upgrade pip
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install --upgrade pip
-
-# Install dependencies
 pip install -r requirements.txt
 ```
 
-4. Run the application:
+3. Run the application:
 ```bash
-# Using the run script
 python run.py
-
-# Or directly
-python -m app.main
 ```
 
 The API will be available at `http://localhost:8000`
 
 ### API Documentation
-
 - **Swagger UI**: http://localhost:8000/docs
 - **ReDoc**: http://localhost:8000/redoc
+
+## Authentication
+
+1. **Register** a new user with `/users/register`
+2. **Login** with `/users/login` to get a JWT token
+3. **Include the token** in the `Authorization` header for protected endpoints:
+   ```
+   Authorization: Bearer YOUR_JWT_TOKEN
+   ```
 
 ## API Endpoints
 
 ### Products
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/products/` | Get all products (with pagination) |
-| POST | `/products/` | Create a new product |
-| GET | `/products/{id}` | Get product by ID |
-| PUT | `/products/{id}` | Update product |
-| DELETE | `/products/{id}` | Delete product |
-| GET | `/products/search/` | Search products with filters |
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| GET | `/products/` | Get all products | No |
+| POST | `/products/` | Create a new product | Yes |
+| GET | `/products/{id}` | Get product by ID | No |
+| PUT | `/products/{id}` | Update product | Yes |
+| DELETE | `/products/{id}` | Delete product | Yes |
+| GET | `/products/search/` | Search products with filters | No |
+| GET | `/products/my-products/` | Get products owned by current user | Yes |
 
-### Other Endpoints
+### Users
+
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| POST | `/users/register` | Register new user | No |
+| POST | `/users/login` | Login user | No |
+| GET | `/users/me` | Get current user profile | Yes |
+| GET | `/users/{id}` | Get user by ID | Yes |
+| GET | `/users/` | Get all users | Yes |
+| PUT | `/users/me` | Update current user | Yes |
+| PUT | `/users/{id}` | Update user by ID | Yes |
+| DELETE | `/users/{id}` | Delete user | Yes |
+| GET | `/users/search/` | Search users by name | Yes |
+
+### System
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/` | API information |
 | GET | `/health` | Health check |
 
-## Example Usage
+## Technical Strategy
 
-### Create a Product
-```bash
-curl -X POST "http://localhost:8000/products/" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "MacBook Pro",
-    "description": "Apple MacBook Pro 16-inch",
-    "price": "2499.99",
-    "available_quantity": 5
-  }'
-```
+### Technology Stack
 
-### Get All Products
-```bash
-curl -X GET "http://localhost:8000/products/"
-```
+- **Python 3.8+** with **FastAPI** framework
+- **SQLite** database with raw SQL queries
+- **Pydantic** for data validation and serialization
+- **JWT** authentication using `python-jose`
+- **SHA256** password hashing
 
-### Search Products
-```bash
-curl -X GET "http://localhost:8000/products/search/?name=macbook&min_price=2000"
-```
+### Architecture
+- Clean Architecture pattern
+- Repository pattern for data access
+- Service layer for business logic
+- RESTful API design
 
-## Data Model
-
-### ProductItem
-```json
-{
-  "id": "uuid",
-  "name": "string (required, 1-255 characters)",
-  "description": "string (optional, max 1000 characters)",
-  "price": "decimal (required, > 0)",
-  "available_quantity": "integer (required, >= 0)"
-}
-```
-
-## Project Structure
-
+### Project Structure
 ```
 item-details-api/
 ├── app/
@@ -139,17 +121,20 @@ item-details-api/
 ├── requirements.txt
 ├── README.md
 └── AI_HELPER.md                   # Documentation for AI agents
+
 ```
 
-## Architecture
+### GenAI Development Tool
 
-This project follows a clean architecture pattern with clear separation of concerns:
-
-- **Models**: Pydantic models for data validation
-- **Repositories**: Data access layer (Repository pattern)
-- **Services**: Business logic layer
-- **API**: HTTP endpoints and request/response handling
-- **Database**: SQLite database configuration
+Cursor was chosen as a GenAI tool for API implementation because it significantly 
+accelerated development and improved code quality. The tool enabled the rapid 
+translation of requirements into functional code, generating multiple layers 
+simultaneously, such as models, repositories, services, and API endpoints. This 
+accelerated implementation reduced the time required to move from design to a 
+working solution. Cursor also proved valuable in problem resolution, as it quickly 
+identified and assisted in fixing technical issues, including compatibility 
+challenges with Pydantic v2 and database schema migrations, which could otherwise 
+have slowed down development.
 
 ## Development
 
@@ -157,15 +142,3 @@ This project follows a clean architecture pattern with clear separation of conce
 ```bash
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
-
-### Code Quality
-The project follows Python best practices:
-- Type hints throughout
-- Pydantic for data validation
-- Proper error handling
-- SOLID principles
-- Clean architecture
-
-## License
-
-This project is licensed under the MIT License.

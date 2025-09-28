@@ -1,14 +1,17 @@
 import sqlite3
 from contextlib import contextmanager
 from typing import Generator
-import os
 from pathlib import Path
 
 from app.database.sql_statements import (
     CREATE_PRODUCT_ITEMS_TABLE,
     CREATE_INDEX_NAME,
     CREATE_INDEX_PRICE,
-    CREATE_INDEX_CREATED_AT
+    CREATE_INDEX_CREATED_AT,
+    CREATE_USERS_TABLE,
+    CREATE_INDEX_USER_EMAIL,
+    CREATE_INDEX_USER_NAME,
+    CREATE_INDEX_USER_CREATED_AT,
 )
 
 
@@ -26,17 +29,42 @@ class DatabaseConnection:
         db_dir.mkdir(parents=True, exist_ok=True)
     
     def _create_tables(self):
-        """Create the product_items table and indexes if they don't exist"""
+        """Create all tables and indexes if they don't exist"""
         with self.get_connection() as conn:
             cursor = conn.cursor()
             
-            # Create main table
+            # Create product_items table
             cursor.execute(CREATE_PRODUCT_ITEMS_TABLE)
+            
+            # Create users table
+            cursor.execute(CREATE_USERS_TABLE)
+            
+            # Try to add new columns to existing table (for migration)
+            try:
+                # Check if columns already exist by trying to add them
+                cursor.execute("ALTER TABLE product_items ADD COLUMN image_url TEXT;")
+            except sqlite3.OperationalError:
+                pass  # Column already exists
+            
+            try:
+                cursor.execute("ALTER TABLE product_items ADD COLUMN rating REAL;")
+            except sqlite3.OperationalError:
+                pass  # Column already exists
+            
+            try:
+                cursor.execute("ALTER TABLE product_items ADD COLUMN specifications TEXT;")
+            except sqlite3.OperationalError:
+                pass  # Column already exists
             
             # Create indexes for better performance
             cursor.execute(CREATE_INDEX_NAME)
             cursor.execute(CREATE_INDEX_PRICE)
             cursor.execute(CREATE_INDEX_CREATED_AT)
+            
+            # Create user indexes
+            cursor.execute(CREATE_INDEX_USER_EMAIL)
+            cursor.execute(CREATE_INDEX_USER_NAME)
+            cursor.execute(CREATE_INDEX_USER_CREATED_AT)
             
             conn.commit()
     

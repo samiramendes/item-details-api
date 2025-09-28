@@ -1,11 +1,13 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from app.api.product_item_router import router as product_router
+from app.api.user_router import router as user_router
 
 # Create FastAPI application
 app = FastAPI(
     title="Product Item API",
-    description="A REST API for managing product items with CRUD operations",
+    description="A REST API for managing product items with vendor authentication and user management",
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc"
@@ -22,6 +24,7 @@ app.add_middleware(
 
 # Include routers
 app.include_router(product_router)
+app.include_router(user_router)
 
 
 @app.get("/")
